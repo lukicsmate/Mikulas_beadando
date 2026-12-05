@@ -29,7 +29,7 @@ export default function NewWish({onAddWish,ArrLength,PackedCount}) {
     }
     const packingLeft = ArrLength-PackedCount
     useEffect(()=>{
-        document.title= `Mikulás Kivánságlista  (${packingLeft} hátra)`
+        document.title= `Mikulás Kivánságlista  (${packingLeft!==0?packingLeft:'Minden ajándék kész!'} hátra)`
     },[packingLeft])
     const handleReset = () => {
         setFormData(initialFormData)
@@ -40,9 +40,9 @@ export default function NewWish({onAddWish,ArrLength,PackedCount}) {
                 <section className="wish-form-card">
                     <h2>Új kívánság hozzáadása</h2>
                     <form className="wish-form" onSubmit={handleSubmit} onReset={handleReset}>
-                        <input type="text" name="nev" placeholder="Gyermek neve: [ pl. Kiss Anna ]" value={formData.nev} onChange={handleChange}/>
-                        <input type="text" name="ajandek" placeholder="Kívánt ajándék neve..." value={formData.ajandek} onChange={handleChange}/>
-                        <select name="kategoria" value={formData.kategoria} onChange={handleChange}>
+                        <input type="text" name="nev" placeholder="Gyermek neve: [ pl. Kiss Anna ]" value={formData.nev} onChange={handleChange} required/>
+                        <input type="text" name="ajandek" placeholder="Kívánt ajándék neve..." value={formData.ajandek} onChange={handleChange} required/>
+                        <select name="kategoria" value={formData.kategoria} onChange={handleChange} required>
                             <option value="" disabled>Válassz kategóriát...</option>
                             <option value="Játék">Játék</option>
                             <option value="Könyv">Könyv</option>

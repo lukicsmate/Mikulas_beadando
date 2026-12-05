@@ -12,15 +12,16 @@ export default function WishListHeader() {
     }
 
     useEffect(() => {
-        const finishDate = new Date(2026, 11, 6).getTime();
         const updateCountdown = () => {
-            const remainingTime = Math.max(0, finishDate - Date.now());
+            const now = new Date();
+            let finishDate = new Date(now.getFullYear(), 11, 24);
+            if(finishDate <= now) finishDate.setFullYear(finishDate.getFullYear() + 1);
+            const remainingTime = finishDate.getTime() - now.getTime();
             setDays(Math.floor(remainingTime / (1000 * 60 * 60 * 24)));
             setHours(Math.floor((remainingTime / (1000 * 60 * 60)) % 24));
             setMinutes(Math.floor((remainingTime / (1000 * 60)) % 60));
             setSeconds(Math.floor((remainingTime / 1000) % 60));
         };
-
         updateCountdown();
         const interval = setInterval(updateCountdown, 1000);
         return () => clearInterval(interval);
