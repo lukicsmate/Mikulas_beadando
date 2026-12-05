@@ -1,11 +1,11 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import ProgressBar from 'react-bootstrap/ProgressBar';
 const initialFormData = {
     nev: '',
     ajandek:'',
     kategoria:''
 }
-export default function NewWish({onAddWish}) {
+export default function NewWish({onAddWish,ArrLength,PackedCount}) {
     const [isJoGyerek,SetIsJoGyerek] = useState(true)
     const [formData, setFormData] = useState(initialFormData)
     function HandleCheckBox() {
@@ -27,19 +27,36 @@ export default function NewWish({onAddWish}) {
         SetIsJoGyerek(true)
         console.log(formData)
     }
-
+    const packingLeft = ArrLength-PackedCount
+    useEffect(()=>{
+        document.title= `Mikulás Kivánságlista  (${packingLeft} hátra)`
+    },[packingLeft])
     const handleReset = () => {
         setFormData(initialFormData)
     }
-    const now = 100;
+    const now = Math.round(Number(PackedCount / ArrLength) * 100);
     return (
         <div className="wishlist-sidebar">
                 <section className="wish-form-card">
                     <h2>Új kívánság hozzáadása</h2>
                     <form className="wish-form" onSubmit={handleSubmit} onReset={handleReset}>
                         <input type="text" name="nev" placeholder="Gyermek neve: [ pl. Kiss Anna ]" value={formData.nev} onChange={handleChange}/>
-                        <input type="text" name="ajandek" placeholder="Kívánt ajándék: [ pl. LEGO készlet ]" value={formData.ajandek} onChange={handleChange}/>
-                        <input type="text" name="kategoria" placeholder="Kategória: [ Játék v ]" value={formData.kategoria} onChange={handleChange}/>
+                        <input type="text" name="ajandek" placeholder="Kívánt ajándék neve..." value={formData.ajandek} onChange={handleChange}/>
+                        <select name="kategoria" value={formData.kategoria} onChange={handleChange}>
+                            <option value="" disabled>Válassz kategóriát...</option>
+                            <option value="Játék">Játék</option>
+                            <option value="Könyv">Könyv</option>
+                            <option value="Édesség">Édesség</option>
+                            <option value="Elektronika">Elektronika</option>
+                            <option value="Ruha">Ruha</option>
+                            <option value="Sport">Sport</option>
+                            <option value="Társasjáték">Társasjáték</option>
+                            <option value="Plüss">Plüss</option>
+                            <option value="Kreatív hobbi">Kreatív hobbi</option>
+                            <option value="Zene">Zene</option>
+                            <option value="Élmény">Élmény</option>
+                            <option value="Egyéb">Egyéb</option>
+                        </select>
                         <label className="good-child-label">
                             <input type="checkbox" name="isJoGyerek" checked={isJoGyerek} onChange={HandleCheckBox}/>
                             {isJoGyerek ? "Jo" : "Rosz"} gyerek volt idén
@@ -50,8 +67,11 @@ export default function NewWish({onAddWish}) {
 
                 <section className="workshop-card">
                     <h2>Műhely statisztika</h2>
-                    <p>Összes kívánság: {} db <span aria-hidden="true">|</span> Becsomagolva: {} db</p>
-                    <ProgressBar className="workshop-progress" now={now} label={`${now}% kész`}/>
+                    <p>Összes kívánság: {ArrLength} db <span aria-hidden="true">|</span> Becsomagolva: {PackedCount} db</p>
+                    <div className="workshop-progress-wrapper">
+                        <ProgressBar className="workshop-progress" now={now}/>
+                        <span className="workshop-progress-label">{isNaN(now)?'0':now}% kész</span>
+                    </div>
                 </section>
         </div>
     );

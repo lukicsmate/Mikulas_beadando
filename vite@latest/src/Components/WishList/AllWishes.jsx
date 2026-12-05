@@ -1,20 +1,25 @@
 import { useState } from "react";
 
 
-export default function AllWishes({wishes}) {
+export default function AllWishes({wishes, onTogglePacked, onDeletePress}) {
     const [NevKereses, SetNevKereses] = useState("");
+    const [AjandekKereses, SetAjandekKereses] = useState("");
     const [statusFilter, setStatusFilter] = useState("all");
-    const searchTerm = NevKereses.trim().toLocaleLowerCase("hu");
+    const NevSearchTerm = NevKereses.trim().toLocaleLowerCase("hu");
+    const AjandekSearchTerm = AjandekKereses.trim().toLocaleLowerCase("hu")
     const filteredWishes = wishes.filter((wish) => {
-    const matchesSearch = wish.childName
-        .toLocaleLowerCase("hu")
-        .includes(searchTerm);
-    const matchesStatus = statusFilter === "all" ||
-        (statusFilter === "packed" && wish.isPacked) ||
-        (statusFilter === "waiting" && !wish.isPacked);
-
+        const matchesSearch = (!NevSearchTerm || wish.childName.toLocaleLowerCase("hu").includes(NevSearchTerm)) &&
+        (!AjandekSearchTerm || wish.giftName.toLocaleLowerCase("hu").includes(AjandekSearchTerm))
+        const matchesStatus = statusFilter === "all" ||
+            (statusFilter === "packed" && wish.isPacked) ||
+            (statusFilter === "waiting" && !wish.isPacked) || 
+            (statusFilter === "isGood" && wish.isGood) ||
+            (statusFilter === "isNotGood" && !wish.isGood);
+ 
     return matchesSearch && matchesStatus;
     });
+
+    
 
     return(
         <section className="wishes-panel">
@@ -23,9 +28,12 @@ export default function AllWishes({wishes}) {
                 <button className="wish-filter wish-filter-all" type="button" aria-pressed={statusFilter === "all"} onClick={() => setStatusFilter("all")}>Összes</button>
                 <button className="wish-filter" type="button" aria-pressed={statusFilter === "packed"} onClick={() => setStatusFilter("packed")}>Becsomagolva</button>
                 <button className="wish-filter" type="button" aria-pressed={statusFilter === "waiting"} onClick={() => setStatusFilter("waiting")}>Várakozik</button>
+                <input className="wishes-search" type="text" name="AjandekKereses" placeholder="Keresés ajandekra..." value={AjandekKereses} onChange={(event) => SetAjandekKereses(event.target.value)}/>
+                <button className="wish-filter" type="button" aria-pressed={statusFilter === "isGood"} onClick={() => setStatusFilter("isGood")}>Jó gyerek</button>
+                <button className="wish-filter" type="button" aria-pressed={statusFilter === "isNotGood"} onClick={() => setStatusFilter("isNotGood")}>Nem jó gyerek</button>
             </div>
             <div className="wish-cards">
-                {filteredWishes.length === 0 ? (<p className="wishes-empty">Nincs a keresésnek és szűrésnek megfelelő kívánság.</p>)
+                {filteredWishes.length === 0 ? (<p className="wishes-empty">Még nincs kívánság a listán.</p>)
                  : filteredWishes.map((wish)=>(
                  <article className="wish-card" key={wish.id}>
                         <div className="wish-card-details">
@@ -35,9 +43,12 @@ export default function AllWishes({wishes}) {
                                 {wish.isGood ? "Jó gyerek" : "Virgácsot kap"}
                             </span>
                         </div>
-                        <span className={`wish-status ${wish.isPacked ? "is-packed" : "is-waiting"}`}>
+                        <button type="button" className={`wish-status ${wish.isPacked ? "is-packed" : "is-waiting"}`} onClick={()=>onTogglePacked(wish.id)}>
                             {wish.isPacked ? "Becsomagolva" : "Csomagolásra vár"}
-                        </span>
+                        </button>
+                        <button type="button" className="wish-delete" aria-label={`${wish.childName} kívánságának törlése`}title="Kívánság törlése" onClick={() => onDeletePress(wish.id)}>
+                           X
+                        </button>
                     </article>
                 ))}
             </div>

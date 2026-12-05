@@ -1,7 +1,7 @@
 import WishListHeader from "../Components/WishList/Header"
 import NewWish from "../Components/WishList/NewWish"
 import AllWishes from "../Components/WishList/AllWishes"
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const initialGifts = [
  {
@@ -23,10 +23,14 @@ const initialGifts = [
 ];
 
 export default function WishListPage() {
-    const [wishes, setWishes] = useState(initialGifts)
+    const [wishes, setWishes] = useState(()=>{  
+        const savedWishes = localStorage.getItem("wishes");
+        return savedWishes ? JSON.parse(savedWishes) : initialGifts;
+    })
+    useEffect(()=>{localStorage.setItem("wishes",JSON.stringify(wishes)),[wishes]})
     function addWish(formData,isGood) {
         const newWish = {
-            id: wishes.length+1,
+            id: crypto.randomUUID(),
             childName: formData.nev,
             giftName: formData.ajandek,
             category: formData.kategoria,
@@ -35,12 +39,35 @@ export default function WishListPage() {
         };
         setWishes((prev) => [...prev,newWish])
     }
+    
+    
+        
+
+    function togglePacked(id) {
+        setWishes((prev) =>
+            prev.map((wish) =>
+                wish.id === id
+                    ? { ...wish, isPacked: !wish.isPacked }
+                    : wish
+            )
+        );
+    }
+
+    function DeletePress(id){
+        setWishes((prev)=>
+            prev.filter(wish=>wish.id !== id)
+        )
+        
+    }
+
+    const packedCount = wishes.filter((wish) => wish.isPacked).length;
+
     return(
         <>
             <WishListHeader/>
             <div className="wishlist-layout">
-                <NewWish onAddWish={addWish}/>
-                <AllWishes wishes={wishes}/>
+                <NewWish onAddWish={addWish} ArrLength={wishes.length} PackedCount={packedCount}/>
+                <AllWishes wishes={wishes} onTogglePacked={togglePacked} onDeletePress={DeletePress}/>
             </div>
         </>
     )
